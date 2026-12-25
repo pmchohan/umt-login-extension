@@ -51,17 +51,6 @@ async function extractOcrFromImg(imgId = 'cool-img') {
 const SITE_CONFIGS = [
   {
     matchHost(hostname) {
-      return hostname === "abc.xyz" || hostname.endsWith(".abc.xyz");
-    },
-    idSelector: "student_id",
-    passwordSelector: "Password",
-    extraSelector: "SecurityCode",
-    getPassword(settings) {
-      return settings.pass1;
-    },
-  },
-  {
-    matchHost(hostname) {
       return (
         hostname === "online.umt.edu.pk" ||
         hostname.endsWith(".online.umt.edu.pk")
@@ -79,8 +68,6 @@ const SITE_CONFIGS = [
   {
     matchHost(hostname) {
       return (
-        hostname === "abc2.xyz" ||
-        hostname.endsWith(".abc2.xyz") ||
         hostname === "lms.umt.edu.pk" ||
         hostname.endsWith(".lms.umt.edu.pk")
       );

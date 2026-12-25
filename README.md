@@ -57,10 +57,8 @@ After clicking **Activate**, the extension automatically populates matching fiel
 | --- | --- | --- | --- | --- |
 | `online.umt.edu.pk/Account/Login` | `#student_id` | `#Password` | Password 1 | `#captchaImg` result goes to `#SecurityCode` |
 | `lms.umt.edu.pk/login/index.php` | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
-| `abc.xyz` (and subdomains) | `#student_id` | `#Password` | Password 1 | `#cool-img` result goes to `#SecurityCode` |
-| `abc2.xyz` (and subdomains) | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 
-To change domains or field IDs, edit the `matches` array in both `manifest.json` files and `SITE_CONFIGS` in `content/autofill.js`.
+To change domains or field IDs, edit the `matches` array in both `manifest.json` files and `SITE_CONFIGS` in `shared/content/autofill.js`.
 
 ## Project Structure
 
@@ -101,7 +99,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 
 - **`storage`:** Saves your ID, passwords, Groq API key, checkbox preference, and active/inactive state locally.
 - **`https://api.groq.com/*`:** Allows the background script to send the `#captchaImg` image and API key to Groq while the extension is active on the UMT portal.
-- **Login-page access:** Content scripts are scoped to `*://abc.xyz/*`, `*://*.abc.xyz/*`, `*://abc2.xyz/*`, and `*://*.abc2.xyz/*`.
+- **Login-page access:** Content scripts are scoped to the UMT online portal login and LMS login URLs.
 
 ## License
 

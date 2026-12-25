@@ -30,11 +30,7 @@
         "*://online.umt.edu.pk/Account/Login*",
         "*://*.online.umt.edu.pk/Account/Login*",
         "*://lms.umt.edu.pk/login/index.php*",
-        "*://*.lms.umt.edu.pk/login/index.php*",
-        "*://abc.xyz/*",
-        "*://*.abc.xyz/*",
-        "*://abc2.xyz/*",
-        "*://*.abc2.xyz/*"
+        "*://*.lms.umt.edu.pk/login/index.php*"
       ],
       "js": [
         "content/autofill.js"
