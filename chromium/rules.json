@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "initiatorDomains": ["umt.edu.pk"],
+      "urlFilter": "||online.umt.edu.pk/Scripts/portal-guard.js",
+      "resourceTypes": ["script"]
+    }
+  }
+]

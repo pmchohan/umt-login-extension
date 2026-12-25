@@ -7,7 +7,8 @@ A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that
 <details>
 <summary>Table of Contents</summary>
 
-- [Quick Start](#quick-start)
+- [How to Use](#how-to-use)
+- [Quick Start for devs](#quick-start-for-devs)
 - [Features](#features)
 - [Usage](#usage)
 - [Project Structure](#project-structure)
@@ -16,7 +17,30 @@ A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that
 
 </details>
 
-## Quick Start
+## How to Use
+
+just download the latest release and extract the zip.
+
+**DISCLAIMER:** zips contain files directly in root so you may want to create a folder first.
+
+### for chromium based browsers (like chrome, brave, ms edge etc.):
+- Open `chrome://extensions` or click **extensions** -> **manage extensions**
+- enable **Developer mode**
+- click **Load unpacked**
+- select extracted folder
+
+### for firefox based browsers (like zen, waterfox etc.):
+- Open `about:debugging`
+- go to **This Firefox**
+- click **Load Temporary Add-on…**
+- open extracted folder and select **manifest.json**
+
+
+Open the **Portal Autofill** popup and configure the feature(s) you want: an ID plus the relevant site password for login autofill, and/or a Groq API key for CAPTCHA OCR. Use **Help** for API-key setup, click **Save**, then **Activate**. At least one complete login pair or the API key is required.
+
+If you don't want it to fill username, password just leave that blank in extension popup.
+
+## Quick Start (for Devs)
 
 1. Clone the repository:
 
@@ -40,12 +64,6 @@ node scripts/build-zips.mjs
 ```
 
 This syncs the shared sources, then creates `builds/portal-autofill-chromium.zip` and `builds/portal-autofill-firefox.zip` using `web-ext`. It requires Node.js/npm and may download `web-ext` the first time. The `builds/` directory is gitignored; rerun the script after making changes.
-
-4. Load the extension in your browser:
-   - **Chromium (Chrome / Brave / Edge):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `chromium/`.
-   - **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `firefox/manifest.json`.
-
-5. Open the **Portal Autofill** popup and configure the feature(s) you want: an ID plus the relevant site password for login autofill, and/or a Groq API key for CAPTCHA OCR. Use **Help** for API-key setup, click **Save**, then **Activate**. At least one complete login pair or the API key is required.
 
 ## Features
 
