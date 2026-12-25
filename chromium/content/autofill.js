@@ -71,6 +71,7 @@ const SITE_CONFIGS = [
     passwordSelector: "Password",
     extraSelector: "SecurityCode",
     ocrImageId: "captchaImg",
+    removeElementId: "portal-guard-overlay",
     getPassword(settings) {
       return settings.pass1;
     },
@@ -175,6 +176,12 @@ if (siteConfig) {
     }
   }
 
+  function removeUnwantedElement() {
+    if (siteConfig.removeElementId) {
+      document.getElementById(siteConfig.removeElementId)?.remove();
+    }
+  }
+
   async function runOcr() {
     if (
       !siteConfig.extraSelector ||
@@ -207,7 +214,9 @@ if (siteConfig) {
 
   function ensureObserver() {
     if (observer || !document.documentElement) return;
+    removeUnwantedElement();
     observer = new MutationObserver(() => {
+      removeUnwantedElement();
       scheduleAutofill();
     });
     observer.observe(document.documentElement, {
