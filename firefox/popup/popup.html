@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Autofill</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Portal Autofill</h1>
+        <span id="status-badge" class="badge badge-inactive">Inactive</span>
+      </header>
+
+      <form id="settings-form" method="post">
+        <div class="field">
+          <label for="user-id">ID</label>
+          <input
+            id="user-id"
+            name="userId"
+            type="text"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="Enter your ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="pass1">Password 1 <span class="hint">(abc.xyz)</span></label>
+          <div class="input-row">
+            <input
+              id="pass1"
+              name="pass1"
+              type="password"
+              autocomplete="current-password"
+              enterkeyhint="next"
+              placeholder="Enter password for abc.xyz"
+            />
+            <button
+              type="button"
+              class="toggle-vis"
+              data-target="pass1"
+              aria-controls="pass1"
+              aria-pressed="false"
+            >
+              <span class="toggle-text">Show</span>
+              <span class="visually-hidden"> Password 1</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input id="same-pass" name="samePass" type="checkbox" />
+          <label for="same-pass">Use same password for abc2.xyz</label>
+        </div>
+
+        <div class="field" id="pass2-field">
+          <label for="pass2">Password 2 <span class="hint">(abc2.xyz)</span></label>
+          <div class="input-row">
+            <input
+              id="pass2"
+              name="pass2"
+              type="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              placeholder="Enter password for abc2.xyz"
+            />
+            <button
+              type="button"
+              class="toggle-vis"
+              data-target="pass2"
+              aria-controls="pass2"
+              aria-pressed="false"
+            >
+              <span class="toggle-text">Show</span>
+              <span class="visually-hidden"> Password 2</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="save-btn" class="btn btn-secondary">Save</button>
+          <button type="button" id="toggle-btn" class="btn btn-primary">Activate</button>
+        </div>
+
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="footer-note">Stored locally in your browser only. No external servers are contacted.</p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

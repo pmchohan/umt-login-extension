@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Portal Autofill",
+  "version": "1.0.0",
+  "description": "Stores credentials locally and autofills login fields on abc.xyz and abc2.xyz.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Portal Autofill"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://abc.xyz/*",
+        "*://*.abc.xyz/*",
+        "*://abc2.xyz/*",
+        "*://*.abc2.xyz/*"
+      ],
+      "js": [
+        "content/autofill.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+:root {
+  color-scheme: light dark;
+  --brand-color: #2563eb;
+  --brand-hover: #1d4ed8;
+  --danger-color: #dc2626;
+  --danger-hover: #b91c1c;
+  --focus-ring: #0b57d0;
+  --bg: #ffffff;
+  --surface: #f9fafb;
+  --surface-hover: #e5e7eb;
+  --surface-disabled: #f3f4f6;
+  --text: #111827;
+  --text-secondary: #374151;
+  --muted: #59606b;
+  --border: #767676;
+  --divider: #d1d5db;
+  --badge-active-bg: #dcfce7;
+  --badge-active-text: #166534;
+  --badge-inactive-bg: #f3f4f6;
+  --badge-inactive-text: #374151;
+  --msg-ok: #166534;
+  --msg-err: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand-color: #60a5fa;
+    --brand-hover: #3b82f6;
+    --danger-color: #ef4444;
+    --danger-hover: #dc2626;
+    --focus-ring: #93c5fd;
+    --bg: #111827;
+    --surface: #1f2937;
+    --surface-hover: #374151;
+    --surface-disabled: #1f2937;
+    --text: #f9fafb;
+    --text-secondary: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #8a8f98;
+    --divider: #374151;
+    --badge-active-bg: #14532d;
+    --badge-active-text: #bbf7d0;
+    --badge-inactive-bg: #1f2937;
+    --badge-inactive-text: #d1d5db;
+    --msg-ok: #86efac;
+    --msg-err: #fca5a5;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  inline-size: 320px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--brand-color);
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.container {
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 14px;
+}
+
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding-block: 3px;
+  padding-inline: 8px;
+  border-radius: 999px;
+}
+
+.badge-active {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.badge-inactive {
+  background: var(--badge-inactive-bg);
+  color: var(--badge-inactive-text);
+}
+
+.field {
+  margin-block-end: 12px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-block-end: 4px;
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.input-row {
+  display: flex;
+  gap: 6px;
+}
+
+input[type="text"],
+input[type="password"] {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding-block: 6px;
+  padding-inline: 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+input:disabled {
+  background: var(--surface-disabled);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+:where(input, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.toggle-vis {
+  flex-shrink: 0;
+  min-inline-size: 52px;
+  min-block-size: 36px;
+  padding-inline: 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle-vis:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.toggle-vis:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 4px 12px;
+  min-block-size: 24px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.checkbox-row input[type="checkbox"] {
+  inline-size: 16px;
+  block-size: 16px;
+  cursor: pointer;
+}
+
+.checkbox-row label {
+  cursor: pointer;
+  user-select: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+
+.btn {
+  flex: 1;
+  min-block-size: 36px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: var(--brand-color);
+  color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-primary {
+    color: #0b1220;
+  }
+}
+
+.btn-primary:hover {
+  background: var(--brand-hover);
+}
+
+.btn-danger {
+  background: var(--danger-color);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+.message {
+  min-block-size: 16px;
+  margin-block-start: 8px;
+  font-size: 12px;
+  color: var(--msg-ok);
+}
+
+.message.error {
+  color: var(--msg-err);
+}
+
+.footer-note {
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--divider);
+  font-size: 11px;
+  color: var(--muted);
+}
