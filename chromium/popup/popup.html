@@ -15,7 +15,7 @@
 
       <form id="settings-form" method="post">
         <div class="field">
-          <label for="user-id">ID</label>
+          <label for="user-id">UMT Student ID</label>
           <input
             id="user-id"
             name="userId"
@@ -30,7 +30,7 @@
         </div>
 
         <div class="field">
-          <label for="pass1">Password 1 <span class="hint">(abc.xyz)</span></label>
+          <label for="pass1">Student Portal Password</label>
           <div class="input-row">
             <input
               id="pass1"
@@ -38,7 +38,7 @@
               type="password"
               autocomplete="current-password"
               enterkeyhint="next"
-              placeholder="Enter password for abc.xyz"
+              placeholder="Enter portal password"
             />
             <button
               type="button"
@@ -55,11 +55,11 @@
 
         <div class="checkbox-row">
           <input id="same-pass" name="samePass" type="checkbox" />
-          <label for="same-pass">Use same password for abc2.xyz</label>
+          <label for="same-pass">Use same password for LMS?</label>
         </div>
 
         <div class="field" id="pass2-field">
-          <label for="pass2">Password 2 <span class="hint">(abc2.xyz)</span></label>
+          <label for="pass2">LMS Password</label>
           <div class="input-row">
             <input
               id="pass2"
@@ -67,7 +67,7 @@
               type="password"
               autocomplete="current-password"
               enterkeyhint="done"
-              placeholder="Enter password for abc2.xyz"
+              placeholder="Enter LMS password"
             />
             <button
               type="button"
@@ -82,6 +82,29 @@
           </div>
         </div>
 
+        <div class="field">
+          <label for="api-key">Groq API Key</label>
+          <div class="input-row">
+            <input
+              id="api-key"
+              name="apiKey"
+              type="password"
+              autocomplete="off"
+              placeholder="Enter Groq API key"
+            />
+            <button
+              type="button"
+              class="toggle-vis"
+              data-target="api-key"
+              aria-controls="api-key"
+              aria-pressed="false"
+            >
+              <span class="toggle-text">Show</span>
+              <span class="visually-hidden"> API key</span>
+            </button>
+          </div>
+        </div>
+
         <div class="actions">
           <button type="submit" id="save-btn" class="btn btn-secondary">Save</button>
           <button type="button" id="toggle-btn" class="btn btn-primary">Activate</button>
@@ -90,7 +113,7 @@
         <p id="message" class="message" role="status" aria-live="polite"></p>
       </form>
 
-      <p class="footer-note">Stored locally in your browser only. No external servers are contacted.</p>
+      <p class="footer-note">Settings are stored locally. The Groq key and image are sent to Groq only when the OCR helper runs.</p>
     </main>
 
     <script src="popup.js"></script>

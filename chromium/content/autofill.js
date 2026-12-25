@@ -1,5 +1,31 @@
 const ext = globalThis.browser ?? globalThis.chrome;
 
+async function extractOcrFromImg(imgId = 'cool-img') {
+  const img = document.getElementById(imgId);
+  if (!img || !img.complete || img.naturalWidth === 0) {
+    throw new Error('Image is not loaded yet');
+  }
+
+  // 1. img -> canvas -> dataUrl (locks the exact frame on screen)
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  canvas.getContext('2d').drawImage(img, 0, 0);
+  const imageDataUrl = canvas.toDataURL('image/png');
+
+  const response = await ext.runtime.sendMessage({
+    type: "PORTAL_AUTOFILL_EXTRACT_OCR",
+    imageDataUrl,
+  });
+  if (response?.error) {
+    throw new Error(response.error);
+  }
+  if (typeof response?.text !== "string") {
+    throw new Error("OCR request returned an invalid response.");
+  }
+  return response.text;
+}
+
 const SITE_CONFIGS = [
   {
     matchHost(hostname) {

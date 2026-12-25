@@ -4,6 +4,7 @@ const form = document.getElementById("settings-form");
 const userIdInput = document.getElementById("user-id");
 const pass1Input = document.getElementById("pass1");
 const pass2Input = document.getElementById("pass2");
+const apiKeyInput = document.getElementById("api-key");
 const samePassCheckbox = document.getElementById("same-pass");
 const pass2ToggleBtn = document.querySelector('.toggle-vis[data-target="pass2"]');
 const statusBadge = document.getElementById("status-badge");
@@ -52,6 +53,7 @@ function getFormValues() {
     userId: userIdInput.value.trim(),
     pass1,
     pass2: samePass ? pass1 : pass2Input.value,
+    apiKey: apiKeyInput.value.trim(),
     samePass,
   };
 }
@@ -62,12 +64,14 @@ async function loadSettings() {
       userId: "",
       pass1: "",
       pass2: "",
+      apiKey: "",
       samePass: false,
       enabled: false,
     });
 
     userIdInput.value = data.userId;
     pass1Input.value = data.pass1;
+    apiKeyInput.value = data.apiKey;
     samePassCheckbox.checked = Boolean(data.samePass);
     pass2Input.value = data.samePass ? data.pass1 : data.pass2;
     syncPass2State();
