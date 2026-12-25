@@ -1,5 +1,11 @@
 const ext = globalThis.browser ?? globalThis.chrome;
 
+async function requiresLegacyDataConsent() {
+  if (typeof ext.runtime.getBrowserInfo !== "function") return false;
+  const permissions = await ext.permissions.getAll();
+  return !Object.hasOwn(permissions, "data_collection");
+}
+
 async function extractOcrText(imageDataUrl) {
   if (
     typeof imageDataUrl !== "string" ||
@@ -8,7 +14,13 @@ async function extractOcrText(imageDataUrl) {
     throw new Error("OCR requires a PNG image.");
   }
 
-  const { apiKey = "" } = await ext.storage.local.get({ apiKey: "" });
+  const { apiKey = "", dataConsent = false } = await ext.storage.local.get({
+    apiKey: "",
+    dataConsent: false,
+  });
+  if (await requiresLegacyDataConsent() && !dataConsent) {
+    throw new Error("Review and accept data use in the popup before OCR.");
+  }
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     throw new Error("Set your Groq API key in the extension popup.");
   }
@@ -81,6 +93,19 @@ async function extractOcrText(imageDataUrl) {
 }
 
 ext.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "PORTAL_AUTOFILL_GET_DATA_CONSENT_STATUS") {
+    (async () => {
+      try {
+        sendResponse({ required: await requiresLegacyDataConsent() });
+      } catch (error) {
+        sendResponse({
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    })();
+    return true;
+  }
+
   if (message?.type !== "PORTAL_AUTOFILL_EXTRACT_OCR") return;
 
   (async () => {

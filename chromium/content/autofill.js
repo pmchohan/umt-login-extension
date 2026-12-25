@@ -238,8 +238,10 @@ if (!siteConfig) {
 
 if (siteConfig) {
   let currentSettings = null;
+  let dataConsentRequired = true;
   let currentOcrResult = "";
   let ocrRequestPending = false;
+  let ocrRequestId = 0;
   let missingFieldsLogged = false;
   let missingOcrTargetLogged = false;
   let ocrFillLogged = false;
@@ -250,6 +252,30 @@ if (siteConfig) {
     window.HTMLInputElement.prototype,
     "value"
   )?.set;
+
+  function hasDataConsent() {
+    return !dataConsentRequired || currentSettings?.dataConsent === true;
+  }
+
+  function getLoginPassword(settings) {
+    if (!settings) return "";
+    const password = siteConfig.getPassword(settings);
+    return typeof password === "string" ? password : "";
+  }
+
+  function hasLoginCredentials(settings) {
+    return (
+      typeof settings?.userId === "string" &&
+      settings.userId.trim().length > 0 &&
+      getLoginPassword(settings).length > 0
+    );
+  }
+
+  function hasGroqApiKey(settings) {
+    return (
+      typeof settings?.apiKey === "string" && settings.apiKey.trim().length > 0
+    );
+  }
 
   function setInputValue(input, value) {
     if (!input || typeof value !== "string" || input.value === value) {
@@ -265,34 +291,42 @@ if (siteConfig) {
   }
 
   function applyAutofill() {
-    if (!currentSettings || !currentSettings.enabled) {
+    if (!currentSettings || !currentSettings.enabled || !hasDataConsent()) {
       return;
     }
-    const idInput = document.getElementById(siteConfig.idSelector);
-    const passInput = document.getElementById(siteConfig.passwordSelector);
-    const targetPassword = siteConfig.getPassword(currentSettings);
+    if (hasLoginCredentials(currentSettings)) {
+      const idInput = document.getElementById(siteConfig.idSelector);
+      const passInput = document.getElementById(siteConfig.passwordSelector);
 
-    if (!idInput || !passInput) {
-      if (!missingFieldsLogged) {
-        console.warn("[Portal Autofill] Waiting for login fields:", {
-          idSelector: siteConfig.idSelector,
-          idFound: Boolean(idInput),
-          passwordSelector: siteConfig.passwordSelector,
-          passwordFound: Boolean(passInput),
-        });
-        missingFieldsLogged = true;
+      if (!idInput || !passInput) {
+        if (!missingFieldsLogged) {
+          console.warn("[Portal Autofill] Waiting for login fields:", {
+            idSelector: siteConfig.idSelector,
+            idFound: Boolean(idInput),
+            passwordSelector: siteConfig.passwordSelector,
+            passwordFound: Boolean(passInput),
+          });
+          missingFieldsLogged = true;
+        }
+      } else {
+        missingFieldsLogged = false;
+      }
+
+      if (idInput) {
+        setInputValue(idInput, currentSettings.userId);
+      }
+      if (passInput) {
+        setInputValue(passInput, getLoginPassword(currentSettings));
       }
     } else {
       missingFieldsLogged = false;
     }
 
-    if (idInput && currentSettings.userId) {
-      setInputValue(idInput, currentSettings.userId);
-    }
-    if (passInput && targetPassword) {
-      setInputValue(passInput, targetPassword);
-    }
-    if (siteConfig.extraSelector && currentOcrResult) {
+    if (
+      siteConfig.extraSelector &&
+      currentOcrResult &&
+      hasGroqApiKey(currentSettings)
+    ) {
       const extraInput = document.getElementById(siteConfig.extraSelector);
       if (extraInput) {
         setInputValue(extraInput, currentOcrResult);
@@ -319,18 +353,58 @@ if (siteConfig) {
     }
   }
 
+  function clearPreviousLoginCredentials(settings) {
+    const idInput = document.getElementById(siteConfig.idSelector);
+    const passInput = document.getElementById(siteConfig.passwordSelector);
+    const password = getLoginPassword(settings);
+    if (idInput?.value === settings.userId) {
+      setInputValue(idInput, "");
+    }
+    if (password && passInput?.value === password) {
+      setInputValue(passInput, "");
+    }
+  }
+
+  function cancelOcr() {
+    ocrRequestId += 1;
+    ocrRequestPending = false;
+  }
+
+  function clearOcrResult() {
+    const previousResult = currentOcrResult;
+    currentOcrResult = "";
+    if (!siteConfig.extraSelector) return;
+
+    const input = document.getElementById(siteConfig.extraSelector);
+    if (previousResult && input?.value === previousResult) {
+      setInputValue(input, "");
+    }
+    hideOcrWarningToast();
+  }
+
   async function runOcr() {
     if (
       !siteConfig.extraSelector ||
       !currentSettings?.enabled ||
+      !hasDataConsent() ||
+      !hasGroqApiKey(currentSettings) ||
       ocrRequestPending
     ) {
       return;
     }
 
     ocrRequestPending = true;
+    const requestId = ++ocrRequestId;
     try {
       const cleanedResult = await extractOcrFromImg(siteConfig.ocrImageId);
+      if (
+        requestId !== ocrRequestId ||
+        !currentSettings?.enabled ||
+        !hasDataConsent() ||
+        !hasGroqApiKey(currentSettings)
+      ) {
+        return;
+      }
       if (cleanedResult.length !== 5) {
         console.warn("[Portal Autofill] OCR result has unexpected length:", {
           expected: 5,
@@ -345,9 +419,13 @@ if (siteConfig) {
       currentOcrResult = cleanedResult;
       applyAutofill();
     } catch (err) {
-      console.error("[Portal Autofill] OCR failed:", err);
+      if (requestId === ocrRequestId) {
+        console.error("[Portal Autofill] OCR failed:", err);
+      }
     } finally {
-      ocrRequestPending = false;
+      if (requestId === ocrRequestId) {
+        ocrRequestPending = false;
+      }
     }
   }
 
@@ -382,28 +460,46 @@ if (siteConfig) {
 
   async function init() {
     try {
+      const consentStatus = await ext.runtime.sendMessage({
+        type: "PORTAL_AUTOFILL_GET_DATA_CONSENT_STATUS",
+      });
+      if (consentStatus?.error) {
+        throw new Error(consentStatus.error);
+      }
+      if (typeof consentStatus?.required !== "boolean") {
+        throw new Error("Could not determine the required data consent.");
+      }
+      dataConsentRequired = consentStatus.required;
+
       currentSettings = await ext.storage.local.get({
         userId: "",
         pass1: "",
         pass2: "",
+        apiKey: "",
         samePass: false,
+        dataConsent: false,
         enabled: false,
       });
 
       console.info("[Portal Autofill] Initialized:", {
         hostname: window.location.hostname,
         enabled: currentSettings.enabled,
+        dataConsentRequired,
       });
 
-      if (currentSettings.enabled) {
+      if (currentSettings.enabled && hasDataConsent()) {
         applyAutofill();
         ensureObserver();
         await runOcr();
+      } else if (currentSettings.enabled) {
+        console.info(
+          "[Portal Autofill] Waiting for data-use consent before autofilling."
+        );
       } else {
         console.info("[Portal Autofill] Autofill is inactive.");
       }
     } catch (err) {
-      console.error("[Portal Autofill] Failed to load settings:", err);
+      console.error("[Portal Autofill] Failed to initialize:", err);
     }
   }
 
@@ -411,18 +507,41 @@ if (siteConfig) {
     if (areaName !== "local" || !currentSettings) return;
 
     const wasEnabled = currentSettings.enabled;
+    const previousSettings = { ...currentSettings };
+    const hadDataConsent = currentSettings.dataConsent;
     const apiKeyChanged = Object.hasOwn(changes, "apiKey");
     for (const [key, change] of Object.entries(changes)) {
       currentSettings[key] = change.newValue;
     }
 
-    if (currentSettings.enabled) {
+    if (
+      wasEnabled &&
+      hasLoginCredentials(previousSettings) &&
+      (!hasLoginCredentials(currentSettings) || !hasDataConsent())
+    ) {
+      clearPreviousLoginCredentials(previousSettings);
+    }
+
+    if (apiKeyChanged) {
+      cancelOcr();
+      clearOcrResult();
+    }
+
+    if (currentSettings.enabled && hasDataConsent()) {
       applyAutofill();
       ensureObserver();
-      if (!wasEnabled || apiKeyChanged) {
+      if (
+        !wasEnabled ||
+        apiKeyChanged ||
+        (!hadDataConsent && currentSettings.dataConsent)
+      ) {
         void runOcr();
       }
     } else {
+      cancelOcr();
+      if (dataConsentRequired && !hasDataConsent()) {
+        clearOcrResult();
+      }
       stopObserver();
     }
   });

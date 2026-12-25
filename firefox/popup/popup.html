@@ -21,7 +21,7 @@
             <details class="field-help">
               <summary aria-label="? Help for UMT Student ID">?</summary>
               <div class="field-help-panel">
-                Enter the student ID or email you use to sign in to the UMT online portal.
+                Shared by the portal and LMS. Leave it empty to disable login autofill on both sites.
               </div>
             </details>
           </div>
@@ -44,7 +44,7 @@
             <details class="field-help">
               <summary aria-label="? Help for Student Portal Password">?</summary>
               <div class="field-help-panel">
-                Password for the UMT online portal. It is stored locally in this browser.
+                Portal autofill requires this password and your student ID. Leave it empty to disable portal login autofill. When “Use same password for LMS?” is checked, this password is used on the LMS too.
               </div>
             </details>
           </div>
@@ -76,7 +76,7 @@
           <details class="field-help">
             <summary aria-label="? Help for Use same password for LMS">?</summary>
             <div class="field-help-panel">
-              When checked, the portal password is used for LMS too, and the separate LMS password is disabled.
+              When checked, the portal password is used for LMS too. Otherwise, LMS autofill requires your ID and a separate LMS password.
             </div>
           </details>
         </div>
@@ -87,7 +87,7 @@
             <details class="field-help">
               <summary aria-label="? Help for LMS Password">?</summary>
               <div class="field-help-panel">
-                Password for LMS. This is ignored when “Use same password for LMS?” is checked.
+                With “Use same password for LMS?” unchecked, LMS autofill requires this password and your student ID. Leave it empty to disable LMS login autofill.
               </div>
             </details>
           </div>
@@ -119,7 +119,7 @@
             <details class="field-help">
               <summary aria-label="? Help for Groq API Key">?</summary>
               <div class="field-help-panel">
-                Used only for CAPTCHA OCR. The key is stored locally and sent to Groq when OCR runs.
+                Optional. A key enables CAPTCHA OCR and SecurityCode autofill on the portal. Leave it empty to disable OCR. The key and CAPTCHA image are sent to Groq when OCR runs.
               </div>
             </details>
           </div>
@@ -144,6 +144,26 @@
           </div>
         </div>
 
+        <div id="legacy-data-consent" hidden>
+          <div class="checkbox-row">
+            <input
+              id="data-consent"
+              name="dataConsent"
+              type="checkbox"
+              aria-describedby="data-consent-description"
+            />
+            <label for="data-consent">
+              I consent to the data use needed for autofill and OCR
+            </label>
+          </div>
+          <p id="data-consent-description" class="consent-description">
+            When configured, your student ID and passwords are stored in this
+            browser and filled into UMT/LMS login forms. For OCR, the CAPTCHA
+            image and Groq API key are sent to Groq; login credentials are not.
+            This consent remains saved until revoked or extension data is cleared.
+          </p>
+        </div>
+
         <div class="actions">
           <button type="submit" id="save-btn" class="btn btn-secondary">Save</button>
           <button type="button" id="toggle-btn" class="btn btn-primary">Activate</button>
@@ -152,7 +172,11 @@
         <p id="message" class="message" role="status" aria-live="polite"></p>
       </form>
 
-      <p class="footer-note">Settings are stored locally. While active on online.umt.edu.pk, the Groq key and captcha image are sent to Groq for OCR.</p>
+      <p class="footer-note">
+        To activate, configure ID and a password for at least one site, or a
+        Groq API key for CAPTCHA OCR. Each site is filled only when its required
+        credentials are present.
+      </p>
     </main>
 
     <script src="popup.js"></script>

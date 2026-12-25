@@ -33,17 +33,26 @@ node scripts/build-extensions.mjs
 
 Edit files under `shared/`, then rerun this command to update both packages. Browser-specific manifests remain in their respective directories.
 
-3. Load the extension in your browser:
+3. Create distributable ZIPs:
+
+```bash
+node scripts/build-zips.mjs
+```
+
+This syncs the shared sources, then creates `builds/portal-autofill-chromium.zip` and `builds/portal-autofill-firefox.zip` using `web-ext`. It requires Node.js/npm and may download `web-ext` the first time. The `builds/` directory is gitignored; rerun the script after making changes.
+
+4. Load the extension in your browser:
    - **Chromium (Chrome / Brave / Edge):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `chromium/`.
    - **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `firefox/manifest.json`.
 
-4. Open the **Portal Autofill** popup, enter your ID and password(s), use **Help** for Groq API-key setup, click **Save**, then click **Activate**.
+5. Open the **Portal Autofill** popup and configure the feature(s) you want: an ID plus the relevant site password for login autofill, and/or a Groq API key for CAPTCHA OCR. Use **Help** for API-key setup, click **Save**, then **Activate**. At least one complete login pair or the API key is required.
 
 ## Features
 
 - **Cross-browser Manifest V3:** Shared background, popup, and content-script sources build into separate, ready-to-load `chromium/` and `firefox/` packages.
-- **Local settings:** Credentials, the optional Groq API key, and state live in browser `storage.local`.
-- **OCR on the UMT portal:** While active, extracts text from `#captchaImg`, removes non-alphanumeric characters, and fills the full cleaned result into `#SecurityCode`. A persistent warning appears if the cleaned result is not exactly five characters.
+- **Local settings:** Credentials, the optional Groq API key, consent preference, and active/inactive state live in browser `storage.local`.
+- **OCR on the UMT portal:** When active with a Groq API key, extracts text from `#captchaImg`, removes non-alphanumeric characters, and fills the full cleaned result into `#SecurityCode`. A persistent warning appears if the cleaned result is not exactly five characters.
+- **Optional features:** Portal login autofill needs the student ID and portal password; LMS login autofill needs the ID and LMS password (or the shared-password option). Groq OCR needs only an API key. At least one complete login pair or the API key is required to activate.
 - **Popup help:** Includes a Groq API-key setup page and keyboard-accessible help toggletips for the settings fields.
 - **Shared password option:** Toggle **Use same password for LMS?** to disable and automatically mirror Password 2 from Password 1.
 - **Live activation toggle:** Activate or deactivate autofill from the popup; open tabs react immediately via `storage.onChanged`.
@@ -60,6 +69,8 @@ After clicking **Activate**, the extension automatically populates matching fiel
 | `lms.umt.edu.pk/login/index.php` | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 
 To change domains or field IDs, edit the `matches` array in both `manifest.json` files and `SITE_CONFIGS` in `shared/content/autofill.js`.
+
+Credential autofill is independent per site: missing either the student ID or that site's password skips credential filling on that site. Leaving the Groq API key blank skips CAPTCHA OCR and `SecurityCode` filling.
 
 ## Project Structure
 
@@ -95,15 +106,18 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 │       ├── popup.css
 │       └── popup.js
 ├── scripts/
-│   └── build-extensions.mjs   # Copies shared files into both packages
+│   ├── build-extensions.mjs   # Copies shared files into both packages
+│   └── build-zips.mjs         # Builds Chromium and Firefox ZIPs under builds/
+├── builds/                    # Generated ZIPs; ignored by Git
 └── README.md
 ```
 
 ## Privacy & Permissions
 
-- **`storage`:** Saves your ID, passwords, Groq API key, checkbox preference, and active/inactive state locally.
+- **`storage`:** Saves your ID, passwords, Groq API key, consent preference, and active/inactive state locally.
 - **`https://api.groq.com/*`:** Allows the background script to send the `#captchaImg` image and API key to Groq while the extension is active on the UMT portal.
 - **Login-page access:** Content scripts are scoped to the UMT online portal login and LMS login URLs.
+- **Firefox data consent:** The Firefox package declares authentication information, student identifiers, and CAPTCHA images as required data categories. Firefox versions without Mozilla's built-in data-consent prompt show a popup consent checkbox and keep autofill inactive until consent is given.
 
 ## License
 
