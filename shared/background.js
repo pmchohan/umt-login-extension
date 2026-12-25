@@ -54,7 +54,7 @@ async function extractOcrText(imageDataUrl) {
           function: { name: "submit_ocr_result" },
         },
         temperature: 0,
-        max_completion_tokens: 2048,
+        max_completion_tokens: 1000,
         top_p: 1,
         reasoning_effort: "none",
         stream: false,
