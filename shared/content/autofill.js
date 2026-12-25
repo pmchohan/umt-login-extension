@@ -62,6 +62,21 @@ const SITE_CONFIGS = [
   },
   {
     matchHost(hostname) {
+      return (
+        hostname === "online.umt.edu.pk" ||
+        hostname.endsWith(".online.umt.edu.pk")
+      );
+    },
+    idSelector: "student_id",
+    passwordSelector: "Password",
+    extraSelector: "SecurityCode",
+    ocrImageId: "captchaImg",
+    getPassword(settings) {
+      return settings.pass1;
+    },
+  },
+  {
+    matchHost(hostname) {
       return hostname === "abc2.xyz" || hostname.endsWith(".abc2.xyz");
     },
     idSelector: "username",
@@ -76,10 +91,20 @@ const siteConfig = SITE_CONFIGS.find((cfg) =>
   cfg.matchHost(window.location.hostname.toLowerCase())
 );
 
+if (!siteConfig) {
+  console.warn(
+    "[Portal Autofill] No site configuration for hostname:",
+    window.location.hostname
+  );
+}
+
 if (siteConfig) {
   let currentSettings = null;
   let currentOcrResult = "";
   let ocrRequestPending = false;
+  let missingFieldsLogged = false;
+  let missingOcrTargetLogged = false;
+  let ocrFillLogged = false;
   let observer = null;
   let rafPending = false;
 
@@ -109,6 +134,20 @@ if (siteConfig) {
     const passInput = document.getElementById(siteConfig.passwordSelector);
     const targetPassword = siteConfig.getPassword(currentSettings);
 
+    if (!idInput || !passInput) {
+      if (!missingFieldsLogged) {
+        console.warn("[Portal Autofill] Waiting for login fields:", {
+          idSelector: siteConfig.idSelector,
+          idFound: Boolean(idInput),
+          passwordSelector: siteConfig.passwordSelector,
+          passwordFound: Boolean(passInput),
+        });
+        missingFieldsLogged = true;
+      }
+    } else {
+      missingFieldsLogged = false;
+    }
+
     if (idInput && currentSettings.userId) {
       setInputValue(idInput, currentSettings.userId);
     }
@@ -119,6 +158,19 @@ if (siteConfig) {
       const extraInput = document.getElementById(siteConfig.extraSelector);
       if (extraInput) {
         setInputValue(extraInput, currentOcrResult);
+        if (!ocrFillLogged) {
+          console.info(
+            "[Portal Autofill] OCR result filled into:",
+            siteConfig.extraSelector
+          );
+          ocrFillLogged = true;
+        }
+      } else if (!missingOcrTargetLogged) {
+        console.warn(
+          "[Portal Autofill] Waiting for OCR target field:",
+          siteConfig.extraSelector
+        );
+        missingOcrTargetLogged = true;
       }
     }
   }
@@ -134,7 +186,7 @@ if (siteConfig) {
 
     ocrRequestPending = true;
     try {
-      const ocrResult = await extractOcrFromImg();
+      const ocrResult = await extractOcrFromImg(siteConfig.ocrImageId);
       currentOcrResult = ocrResult;
       applyAutofill();
     } catch (err) {
@@ -181,10 +233,17 @@ if (siteConfig) {
         enabled: false,
       });
 
+      console.info("[Portal Autofill] Initialized:", {
+        hostname: window.location.hostname,
+        enabled: currentSettings.enabled,
+      });
+
       if (currentSettings.enabled) {
         applyAutofill();
         ensureObserver();
         await runOcr();
+      } else {
+        console.info("[Portal Autofill] Autofill is inactive.");
       }
     } catch (err) {
       console.error("[Portal Autofill] Failed to load settings:", err);

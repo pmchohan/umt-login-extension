@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Portal Autofill",
   "version": "1.0.0",
-  "description": "Stores credentials locally and autofills login fields on abc.xyz and abc2.xyz.",
+  "description": "Stores credentials locally and autofills the UMT online portal.",
   "permissions": [
     "storage"
   ],

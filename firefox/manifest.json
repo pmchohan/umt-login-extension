@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Portal Autofill",
   "version": "1.0.0",
-  "description": "Stores credentials locally and autofills login fields on abc.xyz and abc2.xyz.",
+  "description": "Stores credentials locally and autofills the UMT online portal.",
   "browser_specific_settings": {
     "gecko": {
       "id": "portal-autofill@local.extension",
@@ -27,6 +27,8 @@
   "content_scripts": [
     {
       "matches": [
+        "*://online.umt.edu.pk/Account/Login*",
+        "*://*.online.umt.edu.pk/Account/Login*",
         "*://abc.xyz/*",
         "*://*.abc.xyz/*",
         "*://abc2.xyz/*",

@@ -2,7 +2,7 @@
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white) ![Firefox](https://img.shields.io/badge/Firefox-109+-FF7139?logo=firefoxbrowser&logoColor=white) ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
-A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills configured fields on `abc.xyz` and `abc2.xyz`. While active on `abc.xyz`, it sends the `cool-img` image to Groq for OCR and fills the configured extra input.
+A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills configured fields on UMT's online portal. While active on `online.umt.edu.pk`, it sends the `captchaImg` image to Groq for OCR and fills the `SecurityCode` input.
 
 <details>
 <summary>Table of Contents</summary>
@@ -37,13 +37,13 @@ Edit files under `shared/`, then rerun this command to update both packages. Bro
    - **Chromium (Chrome / Brave / Edge):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `chromium/`.
    - **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `firefox/manifest.json`.
 
-4. Open the **Portal Autofill** popup, enter your ID and password(s), click **Save**, then click **Activate**.
+4. Open the **Portal Autofill** popup, enter your ID and password(s), add the Groq API key for CAPTCHA OCR, click **Save**, then click **Activate**.
 
 ## Features
 
 - **Cross-browser Manifest V3:** Shared background, popup, and content-script sources build into separate, ready-to-load `chromium/` and `firefox/` packages.
 - **Local settings:** Credentials, the optional Groq API key, and state live in browser `storage.local`.
-- **OCR on `abc.xyz`:** While active, extracts text from `#cool-img` through Groq and fills the configured `extraSelector` input.
+- **OCR on the UMT portal:** While active, extracts text from `#captchaImg` through Groq and fills `#SecurityCode`.
 - **Shared password option:** Toggle **Use same password for abc2.xyz** to disable and automatically mirror Password 2 from Password 1.
 - **Live activation toggle:** Activate or deactivate autofill from the popup; open tabs react immediately via `storage.onChanged`.
 - **Dynamic form support:** Uses the native `HTMLInputElement` value setter with `input`/`change` events and a `requestAnimationFrame`-throttled `MutationObserver` for dynamically rendered inputs.
@@ -55,6 +55,7 @@ After clicking **Activate**, the extension automatically populates matching fiel
 
 | Domain | ID Field | Password Field | Stored Password Used | OCR |
 | --- | --- | --- | --- | --- |
+| `online.umt.edu.pk/Account/Login` | `#student_id` | `#Password` | Password 1 | `#captchaImg` result goes to `#SecurityCode` |
 | `abc.xyz` (and subdomains) | `#student_id` | `#Password` | Password 1 | `#cool-img` result goes to `#SecurityCode` |
 | `abc2.xyz` (and subdomains) | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 
@@ -98,7 +99,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 ## Privacy & Permissions
 
 - **`storage`:** Saves your ID, passwords, Groq API key, checkbox preference, and active/inactive state locally.
-- **`https://api.groq.com/*`:** Allows the background script to send the `#cool-img` image and API key to Groq while the extension is active on `abc.xyz`.
+- **`https://api.groq.com/*`:** Allows the background script to send the `#captchaImg` image and API key to Groq while the extension is active on the UMT portal.
 - **Login-page access:** Content scripts are scoped to `*://abc.xyz/*`, `*://*.abc.xyz/*`, `*://abc2.xyz/*`, and `*://*.abc2.xyz/*`.
 
 ## License
