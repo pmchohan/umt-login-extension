@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Portal Autofill",
   "version": "1.0.0",
-  "description": "Stores credentials locally and autofills the UMT online portal.",
+  "description": "Stores credentials locally and autofills the UMT online portal and LMS.",
   "browser_specific_settings": {
     "gecko": {
       "id": "portal-autofill@local.extension",
@@ -29,6 +29,8 @@
       "matches": [
         "*://online.umt.edu.pk/Account/Login*",
         "*://*.online.umt.edu.pk/Account/Login*",
+        "*://lms.umt.edu.pk/login/index.php*",
+        "*://*.lms.umt.edu.pk/login/index.php*",
         "*://abc.xyz/*",
         "*://*.abc.xyz/*",
         "*://abc2.xyz/*",

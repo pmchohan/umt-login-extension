@@ -2,7 +2,7 @@
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white) ![Firefox](https://img.shields.io/badge/Firefox-109+-FF7139?logo=firefoxbrowser&logoColor=white) ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
-A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills configured fields on UMT's online portal. While active on `online.umt.edu.pk`, it sends the `captchaImg` image to Groq for OCR and fills the `SecurityCode` input.
+A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills the UMT online portal and LMS. While active on `online.umt.edu.pk`, it sends the `captchaImg` image to Groq for OCR and fills the `SecurityCode` input.
 
 <details>
 <summary>Table of Contents</summary>
@@ -44,7 +44,7 @@ Edit files under `shared/`, then rerun this command to update both packages. Bro
 - **Cross-browser Manifest V3:** Shared background, popup, and content-script sources build into separate, ready-to-load `chromium/` and `firefox/` packages.
 - **Local settings:** Credentials, the optional Groq API key, and state live in browser `storage.local`.
 - **OCR on the UMT portal:** While active, extracts text from `#captchaImg` through Groq and fills `#SecurityCode`.
-- **Shared password option:** Toggle **Use same password for abc2.xyz** to disable and automatically mirror Password 2 from Password 1.
+- **Shared password option:** Toggle **Use same password for LMS?** to disable and automatically mirror Password 2 from Password 1.
 - **Live activation toggle:** Activate or deactivate autofill from the popup; open tabs react immediately via `storage.onChanged`.
 - **Dynamic form support:** Uses the native `HTMLInputElement` value setter with `input`/`change` events and a `requestAnimationFrame`-throttled `MutationObserver` for dynamically rendered inputs.
 - **Accessible & theme-aware UI:** Supports light and dark color schemes, high-contrast `:focus-visible` outlines, explicit form labels, and `aria-pressed` password visibility toggles.
@@ -56,6 +56,7 @@ After clicking **Activate**, the extension automatically populates matching fiel
 | Domain | ID Field | Password Field | Stored Password Used | OCR |
 | --- | --- | --- | --- | --- |
 | `online.umt.edu.pk/Account/Login` | `#student_id` | `#Password` | Password 1 | `#captchaImg` result goes to `#SecurityCode` |
+| `lms.umt.edu.pk/login/index.php` | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 | `abc.xyz` (and subdomains) | `#student_id` | `#Password` | Password 1 | `#cool-img` result goes to `#SecurityCode` |
 | `abc2.xyz` (and subdomains) | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 

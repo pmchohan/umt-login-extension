@@ -45,7 +45,7 @@ async function extractOcrFromImg(imgId = 'cool-img') {
   if (typeof response?.text !== "string") {
     throw new Error("OCR request returned an invalid response.");
   }
-  return response.text;
+  return response.text.replace(/\s+/g, "");
 }
 
 const SITE_CONFIGS = [
@@ -78,7 +78,12 @@ const SITE_CONFIGS = [
   },
   {
     matchHost(hostname) {
-      return hostname === "abc2.xyz" || hostname.endsWith(".abc2.xyz");
+      return (
+        hostname === "abc2.xyz" ||
+        hostname.endsWith(".abc2.xyz") ||
+        hostname === "lms.umt.edu.pk" ||
+        hostname.endsWith(".lms.umt.edu.pk")
+      );
     },
     idSelector: "username",
     passwordSelector: "password",
