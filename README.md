@@ -2,7 +2,7 @@
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white) ![Firefox](https://img.shields.io/badge/Firefox-109+-FF7139?logo=firefoxbrowser&logoColor=white) ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
-A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills configured fields on `abc.xyz` and `abc2.xyz`. Its optional OCR helper sends images to Groq only when invoked.
+A lightweight, cross-browser Manifest V3 extension for Chromium and Firefox that stores login credentials locally and autofills configured fields on `abc.xyz` and `abc2.xyz`. While active on `abc.xyz`, it sends the `cool-img` image to Groq for OCR and fills the configured extra input.
 
 <details>
 <summary>Table of Contents</summary>
@@ -43,7 +43,7 @@ Edit files under `shared/`, then rerun this command to update both packages. Bro
 
 - **Cross-browser Manifest V3:** Shared background, popup, and content-script sources build into separate, ready-to-load `chromium/` and `firefox/` packages.
 - **Local settings:** Credentials, the optional Groq API key, and state live in browser `storage.local`.
-- **Optional OCR helper:** When `extractOcrFromImg` runs, it sends the selected image and stored Groq API key to Groq for OCR. The current popup does not invoke this helper.
+- **OCR on `abc.xyz`:** While active, extracts text from `#cool-img` through Groq and fills the configured `extraSelector` input.
 - **Shared password option:** Toggle **Use same password for abc2.xyz** to disable and automatically mirror Password 2 from Password 1.
 - **Live activation toggle:** Activate or deactivate autofill from the popup; open tabs react immediately via `storage.onChanged`.
 - **Dynamic form support:** Uses the native `HTMLInputElement` value setter with `input`/`change` events and a `requestAnimationFrame`-throttled `MutationObserver` for dynamically rendered inputs.
@@ -53,10 +53,10 @@ Edit files under `shared/`, then rerun this command to update both packages. Bro
 
 After clicking **Activate**, the extension automatically populates matching fields when you visit the configured domains:
 
-| Domain | ID Field | Password Field | Stored Password Used |
-| --- | --- | --- | --- |
-| `abc.xyz` (and subdomains) | `#student_id` | `#Password` | Password 1 |
-| `abc2.xyz` (and subdomains) | `#username` | `#password` | Password 2 (or Password 1 if synced) |
+| Domain | ID Field | Password Field | Stored Password Used | OCR |
+| --- | --- | --- | --- | --- |
+| `abc.xyz` (and subdomains) | `#student_id` | `#Password` | Password 1 | `#cool-img` result goes to `#SecurityCode` |
+| `abc2.xyz` (and subdomains) | `#username` | `#password` | Password 2 (or Password 1 if synced) | — |
 
 To change domains or field IDs, edit the `matches` array in both `manifest.json` files and `SITE_CONFIGS` in `content/autofill.js`.
 
@@ -98,7 +98,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 ## Privacy & Permissions
 
 - **`storage`:** Saves your ID, passwords, Groq API key, checkbox preference, and active/inactive state locally.
-- **`https://api.groq.com/*`:** Allows the background script to send an image and API key to Groq when the optional OCR helper is invoked. The current popup does not invoke it.
+- **`https://api.groq.com/*`:** Allows the background script to send the `#cool-img` image and API key to Groq while the extension is active on `abc.xyz`.
 - **Login-page access:** Content scripts are scoped to `*://abc.xyz/*`, `*://*.abc.xyz/*`, `*://abc2.xyz/*`, and `*://*.abc2.xyz/*`.
 
 ## License

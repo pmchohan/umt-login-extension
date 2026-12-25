@@ -2,8 +2,30 @@ const ext = globalThis.browser ?? globalThis.chrome;
 
 async function extractOcrFromImg(imgId = 'cool-img') {
   const img = document.getElementById(imgId);
-  if (!img || !img.complete || img.naturalWidth === 0) {
-    throw new Error('Image is not loaded yet');
+  if (!img) {
+    throw new Error(`Image #${imgId} was not found.`);
+  }
+  if (!img.complete) {
+    await new Promise((resolve, reject) => {
+      const cleanup = () => {
+        img.removeEventListener("load", onLoad);
+        img.removeEventListener("error", onError);
+      };
+      const onLoad = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = () => {
+        cleanup();
+        reject(new Error(`Image #${imgId} failed to load.`));
+      };
+
+      img.addEventListener("load", onLoad, { once: true });
+      img.addEventListener("error", onError, { once: true });
+    });
+  }
+  if (img.naturalWidth === 0) {
+    throw new Error(`Image #${imgId} is not loaded.`);
   }
 
   // 1. img -> canvas -> dataUrl (locks the exact frame on screen)
@@ -33,6 +55,7 @@ const SITE_CONFIGS = [
     },
     idSelector: "student_id",
     passwordSelector: "Password",
+    extraSelector: "SecurityCode",
     getPassword(settings) {
       return settings.pass1;
     },
@@ -55,6 +78,8 @@ const siteConfig = SITE_CONFIGS.find((cfg) =>
 
 if (siteConfig) {
   let currentSettings = null;
+  let currentOcrResult = "";
+  let ocrRequestPending = false;
   let observer = null;
   let rafPending = false;
 
@@ -89,6 +114,33 @@ if (siteConfig) {
     }
     if (passInput && targetPassword) {
       setInputValue(passInput, targetPassword);
+    }
+    if (siteConfig.extraSelector && currentOcrResult) {
+      const extraInput = document.getElementById(siteConfig.extraSelector);
+      if (extraInput) {
+        setInputValue(extraInput, currentOcrResult);
+      }
+    }
+  }
+
+  async function runOcr() {
+    if (
+      !siteConfig.extraSelector ||
+      !currentSettings?.enabled ||
+      ocrRequestPending
+    ) {
+      return;
+    }
+
+    ocrRequestPending = true;
+    try {
+      const ocrResult = await extractOcrFromImg();
+      currentOcrResult = ocrResult;
+      applyAutofill();
+    } catch (err) {
+      console.error("[Portal Autofill] OCR failed:", err);
+    } finally {
+      ocrRequestPending = false;
     }
   }
 
@@ -132,6 +184,7 @@ if (siteConfig) {
       if (currentSettings.enabled) {
         applyAutofill();
         ensureObserver();
+        await runOcr();
       }
     } catch (err) {
       console.error("[Portal Autofill] Failed to load settings:", err);
@@ -141,6 +194,8 @@ if (siteConfig) {
   ext.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local" || !currentSettings) return;
 
+    const wasEnabled = currentSettings.enabled;
+    const apiKeyChanged = Object.hasOwn(changes, "apiKey");
     for (const [key, change] of Object.entries(changes)) {
       currentSettings[key] = change.newValue;
     }
@@ -148,6 +203,9 @@ if (siteConfig) {
     if (currentSettings.enabled) {
       applyAutofill();
       ensureObserver();
+      if (!wasEnabled || apiKeyChanged) {
+        void runOcr();
+      }
     } else {
       stopObserver();
     }
