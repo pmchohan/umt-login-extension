@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Autofill Help</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container help-page">
+      <a class="back-link" href="popup.html">Back to settings</a>
+      <h1>Groq API Key Help</h1>
+      <p>
+        The key is used for CAPTCHA OCR on the UMT online portal. It is stored in
+        this browser and sent to Groq when OCR runs.
+      </p>
+
+      <h2>Create and copy a key</h2>
+      <ol>
+        <li>
+          Sign in to your Groq account and open
+          <a
+            href="https://console.groq.com/keys"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Groq API Keys</a>.
+        </li>
+        <li>Create an API key in the console and copy it.</li>
+        <li>
+          Return to the extension popup, paste it into <strong>Groq API Key</strong>,
+          then select <strong>Save</strong>.
+        </li>
+      </ol>
+
+      <p class="help-note">
+        Groq controls free usage, account eligibility, rate limits, and billing;
+        these can change. Check your current
+        <a
+          href="https://console.groq.com/settings/limits"
+          target="_blank"
+          rel="noopener noreferrer"
+        >usage limits</a>
+        and
+        <a
+          href="https://console.groq.com/settings/billing/plans"
+          target="_blank"
+          rel="noopener noreferrer"
+        >plan</a>
+        before using the API. Creating a key does not guarantee unlimited free
+        API usage.
+      </p>
+      <p>Never share or commit your API key.</p>
+    </main>
+  </body>
+</html>

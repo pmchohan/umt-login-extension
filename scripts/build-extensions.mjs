@@ -7,6 +7,7 @@ const browsers = ["chromium", "firefox"];
 const sharedFiles = [
   "background.js",
   "content/autofill.js",
+  "popup/help.html",
   "popup/popup.html",
   "popup/popup.css",
   "popup/popup.js",

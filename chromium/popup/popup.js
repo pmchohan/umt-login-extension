@@ -111,6 +111,23 @@ for (const btn of document.querySelectorAll(".toggle-vis")) {
   });
 }
 
+const fieldHelpDetails = document.querySelectorAll(".field-help");
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  for (const details of fieldHelpDetails) {
+    details.open = false;
+  }
+});
+
+document.addEventListener("click", (event) => {
+  for (const details of fieldHelpDetails) {
+    if (details.open && !details.contains(event.target)) {
+      details.open = false;
+    }
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {

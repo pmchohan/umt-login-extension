@@ -37,13 +37,14 @@ Edit files under `shared/`, then rerun this command to update both packages. Bro
    - **Chromium (Chrome / Brave / Edge):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `chromium/`.
    - **Firefox:** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `firefox/manifest.json`.
 
-4. Open the **Portal Autofill** popup, enter your ID and password(s), add the Groq API key for CAPTCHA OCR, click **Save**, then click **Activate**.
+4. Open the **Portal Autofill** popup, enter your ID and password(s), use **Help** for Groq API-key setup, click **Save**, then click **Activate**.
 
 ## Features
 
 - **Cross-browser Manifest V3:** Shared background, popup, and content-script sources build into separate, ready-to-load `chromium/` and `firefox/` packages.
 - **Local settings:** Credentials, the optional Groq API key, and state live in browser `storage.local`.
-- **OCR on the UMT portal:** While active, extracts text from `#captchaImg` through Groq and fills `#SecurityCode`.
+- **OCR on the UMT portal:** While active, extracts text from `#captchaImg`, removes non-alphanumeric characters, and fills the full cleaned result into `#SecurityCode`. A persistent warning appears if the cleaned result is not exactly five characters.
+- **Popup help:** Includes a Groq API-key setup page and keyboard-accessible help toggletips for the settings fields.
 - **Shared password option:** Toggle **Use same password for LMS?** to disable and automatically mirror Password 2 from Password 1.
 - **Live activation toggle:** Activate or deactivate autofill from the popup; open tabs react immediately via `storage.onChanged`.
 - **Dynamic form support:** Uses the native `HTMLInputElement` value setter with `input`/`change` events and a `requestAnimationFrame`-throttled `MutationObserver` for dynamically rendered inputs.
@@ -71,6 +72,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 │   │   └── autofill.js        # Generated from shared/
 │   └── popup/
 │       ├── popup.html         # Generated from shared/
+│       ├── help.html          # Generated from shared/
 │       ├── popup.css
 │       └── popup.js
 ├── firefox/
@@ -80,6 +82,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 │   │   └── autofill.js        # Generated from shared/
 │   └── popup/
 │       ├── popup.html
+│       ├── help.html
 │       ├── popup.css
 │       └── popup.js
 ├── shared/                    # Edit shared extension code here
@@ -88,6 +91,7 @@ To change domains or field IDs, edit the `matches` array in both `manifest.json`
 │   │   └── autofill.js
 │   └── popup/
 │       ├── popup.html
+│       ├── help.html
 │       ├── popup.css
 │       └── popup.js
 ├── scripts/

@@ -10,12 +10,21 @@
     <main class="container">
       <header class="header">
         <h1>Portal Autofill</h1>
+        <a class="help-link" href="help.html">Help</a>
         <span id="status-badge" class="badge badge-inactive">Inactive</span>
       </header>
 
       <form id="settings-form" method="post">
         <div class="field">
-          <label for="user-id">UMT Student ID</label>
+          <div class="field-heading">
+            <label for="user-id">UMT Student ID</label>
+            <details class="field-help">
+              <summary aria-label="? Help for UMT Student ID">?</summary>
+              <div class="field-help-panel">
+                Enter the student ID or email you use to sign in to the UMT online portal.
+              </div>
+            </details>
+          </div>
           <input
             id="user-id"
             name="userId"
@@ -30,7 +39,15 @@
         </div>
 
         <div class="field">
-          <label for="pass1">Student Portal Password</label>
+          <div class="field-heading">
+            <label for="pass1">Student Portal Password</label>
+            <details class="field-help">
+              <summary aria-label="? Help for Student Portal Password">?</summary>
+              <div class="field-help-panel">
+                Password for the UMT online portal. It is stored locally in this browser.
+              </div>
+            </details>
+          </div>
           <div class="input-row">
             <input
               id="pass1"
@@ -56,10 +73,24 @@
         <div class="checkbox-row">
           <input id="same-pass" name="samePass" type="checkbox" />
           <label for="same-pass">Use same password for LMS?</label>
+          <details class="field-help">
+            <summary aria-label="? Help for Use same password for LMS">?</summary>
+            <div class="field-help-panel">
+              When checked, the portal password is used for LMS too, and the separate LMS password is disabled.
+            </div>
+          </details>
         </div>
 
         <div class="field" id="pass2-field">
-          <label for="pass2">LMS Password</label>
+          <div class="field-heading">
+            <label for="pass2">LMS Password</label>
+            <details class="field-help">
+              <summary aria-label="? Help for LMS Password">?</summary>
+              <div class="field-help-panel">
+                Password for LMS. This is ignored when “Use same password for LMS?” is checked.
+              </div>
+            </details>
+          </div>
           <div class="input-row">
             <input
               id="pass2"
@@ -83,7 +114,15 @@
         </div>
 
         <div class="field">
-          <label for="api-key">Groq API Key</label>
+          <div class="field-heading">
+            <label for="api-key">Groq API Key</label>
+            <details class="field-help">
+              <summary aria-label="? Help for Groq API Key">?</summary>
+              <div class="field-help-panel">
+                Used only for CAPTCHA OCR. The key is stored locally and sent to Groq when OCR runs.
+              </div>
+            </details>
+          </div>
           <div class="input-row">
             <input
               id="api-key"

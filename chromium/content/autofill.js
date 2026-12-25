@@ -45,7 +45,152 @@ async function extractOcrFromImg(imgId = 'cool-img') {
   if (typeof response?.text !== "string") {
     throw new Error("OCR request returned an invalid response.");
   }
-  return response.text.replace(/\s+/g, "");
+  return response.text.replace(/[^a-zA-Z0-9]/g, "");
+}
+
+let ocrToastHost = null;
+let ocrToastMessage = null;
+let ocrToastLiveRegion = null;
+let ocrToastReturnFocus = null;
+
+function ensureOcrToastLiveRegion() {
+  if (ocrToastLiveRegion?.isConnected) return;
+
+  ocrToastLiveRegion = document.createElement("div");
+  ocrToastLiveRegion.setAttribute("role", "status");
+  ocrToastLiveRegion.setAttribute("aria-live", "polite");
+  ocrToastLiveRegion.setAttribute("aria-atomic", "true");
+  ocrToastLiveRegion.style.cssText =
+    "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0";
+  document.documentElement.append(ocrToastLiveRegion);
+}
+
+function showOcrWarningToast(message) {
+  ensureOcrToastLiveRegion();
+  if (!ocrToastHost?.contains(document.activeElement)) {
+    ocrToastReturnFocus = document.activeElement;
+  }
+  ocrToastLiveRegion.textContent = "";
+  requestAnimationFrame(() => {
+    if (ocrToastLiveRegion?.isConnected) {
+      ocrToastLiveRegion.textContent = message;
+    }
+  });
+
+  if (!ocrToastHost || !ocrToastHost.isConnected) {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = `
+      :host {
+        all: initial;
+        display: block;
+        position: fixed;
+        inset: auto 16px 16px auto;
+        z-index: 2147483647;
+        max-width: calc(100vw - 32px);
+        font-family: system-ui, sans-serif;
+      }
+      :host([popover]) {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: visible;
+        background: transparent;
+        color: inherit;
+      }
+      .toast {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        width: min(360px, calc(100vw - 32px));
+        padding: 12px;
+        border: 1px solid #c2410c;
+        border-radius: 8px;
+        background: #fff7ed;
+        color: #7c2d12;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .message {
+        flex: 1;
+        margin: 0;
+      }
+      button {
+        flex: none;
+        min-height: 32px;
+        padding: 4px 8px;
+        border: 1px solid #9a3412;
+        border-radius: 5px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #0b57d0;
+        outline-offset: 2px;
+      }
+    `;
+
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("role", "region");
+    toast.setAttribute("aria-label", "OCR warning");
+
+    ocrToastMessage = document.createElement("p");
+    ocrToastMessage.className = "message";
+    ocrToastMessage.setAttribute("aria-hidden", "true");
+    const dismissButton = document.createElement("button");
+    dismissButton.type = "button";
+    dismissButton.textContent = "Dismiss";
+    dismissButton.setAttribute("aria-label", "Dismiss OCR warning");
+    dismissButton.addEventListener("click", hideOcrWarningToast);
+
+    toast.append(ocrToastMessage, dismissButton);
+    shadow.append(style, toast);
+    if (typeof host.showPopover === "function") {
+      host.setAttribute("popover", "manual");
+    }
+
+    ocrToastHost = host;
+    document.documentElement.append(ocrToastHost);
+  }
+
+  ocrToastMessage.textContent = message;
+  if (
+    typeof ocrToastHost.showPopover === "function" &&
+    !ocrToastHost.matches(":popover-open")
+  ) {
+    ocrToastHost.showPopover();
+  }
+}
+
+function hideOcrWarningToast() {
+  if (!ocrToastHost) return;
+
+  const restoreFocus = ocrToastHost.contains(document.activeElement);
+  if (
+    typeof ocrToastHost.hidePopover === "function" &&
+    ocrToastHost.matches(":popover-open")
+  ) {
+    ocrToastHost.hidePopover();
+  } else {
+    ocrToastHost.remove();
+  }
+
+  if (ocrToastLiveRegion?.isConnected) {
+    ocrToastLiveRegion.textContent = "";
+  }
+  if (
+    restoreFocus &&
+    ocrToastReturnFocus instanceof HTMLElement &&
+    ocrToastReturnFocus !== document.body &&
+    ocrToastReturnFocus.isConnected
+  ) {
+    ocrToastReturnFocus.focus();
+  }
 }
 
 const SITE_CONFIGS = [
@@ -185,8 +330,19 @@ if (siteConfig) {
 
     ocrRequestPending = true;
     try {
-      const ocrResult = await extractOcrFromImg(siteConfig.ocrImageId);
-      currentOcrResult = ocrResult;
+      const cleanedResult = await extractOcrFromImg(siteConfig.ocrImageId);
+      if (cleanedResult.length !== 5) {
+        console.warn("[Portal Autofill] OCR result has unexpected length:", {
+          expected: 5,
+          actual: cleanedResult.length,
+        });
+        showOcrWarningToast(
+          "OCR result may be incorrect. The code should be 5 letters or numbers; check it before submitting."
+        );
+      } else {
+        hideOcrWarningToast();
+      }
+      currentOcrResult = cleanedResult;
       applyAutofill();
     } catch (err) {
       console.error("[Portal Autofill] OCR failed:", err);
@@ -271,5 +427,8 @@ if (siteConfig) {
     }
   });
 
+  if (siteConfig.extraSelector) {
+    ensureOcrToastLiveRegion();
+  }
   init();
 }
